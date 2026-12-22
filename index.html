@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دار عباد الرحمن</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&amp;family=Cairo:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F6F3;--card:#fff;--tx:#17261E;--mu:#52625A;--ln:#DCE4DD;--g:#0E5A43;--btn:#0E5A43;--g2:#E1EEE7;--gold:#B7862B;--w:#FBEBC4;--wt:#6B4300;--r:#FAD9D5;--rt:#8A1C13;--ok:#D8EEDF;--okt:#0E5A43}
+@media (prefers-color-scheme:dark){:root{--bg:#0F1612;--card:#18221C;--tx:#E8F0EA;--mu:#A9B9AF;--ln:#2B3A31;--g:#6FD1A8;--g2:#1F3A2E;--gold:#E0B25A;--w:#4A3A12;--wt:#F5D98E;--r:#4C1D19;--rt:#F7B4AC;--ok:#1E3E2E;--okt:#9BE3BE}}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 16px/1.6 Cairo,"Segoe UI",Tahoma,sans-serif}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+.hero{background:var(--btn);color:#fff;padding:44px 24px 72px;text-align:center}
+.hero h1{font:700 44px/1.2 Amiri,serif;margin:0 0 6px}.hero p{margin:0;color:#D5E8DD}
+.lg{max-width:420px;margin:-44px auto 24px;background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:8px}
+label{font-weight:600;font-size:14px;display:block;margin-top:6px}
+input,select{height:46px;border:1px solid var(--ln);border-radius:12px;padding:0 12px;background:var(--bg);width:100%}
+select[multiple]{height:auto}
+.btn{height:46px;border:0;border-radius:12px;background:var(--btn);color:#fff;font-weight:700;padding:0 18px;cursor:pointer}
+.btn.sm{height:36px;font-size:14px;padding:0 12px}.btn.alt{background:var(--g2);color:var(--g)}.btn:disabled{opacity:.5}
+.er{color:var(--rt);background:var(--r);border-radius:10px;padding:8px 12px;font-size:14px;margin-top:8px}
+.ok{color:var(--okt);background:var(--ok);border-radius:10px;padding:8px 12px;margin-top:8px;white-space:pre-wrap}
+.mu{color:var(--mu);font-size:14px}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.top b{font:700 24px Amiri,serif;color:var(--g);flex:1}
+.nav{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px}
+.nv{border:1px solid var(--ln);background:var(--card);border-radius:999px;padding:6px 14px;font-size:14px;cursor:pointer;white-space:nowrap}
+.nv.on{background:var(--btn);color:#fff;border-color:var(--btn)}
+.c{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:16px;margin-bottom:14px}
+.c h2{margin:0 0 8px;font-size:18px}
+.gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:14px}
+.st{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px}
+.st b{display:block;font:700 30px/1.2 Amiri,serif}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 0;border-top:1px solid var(--ln)}
+.row>:first-child{flex:1;min-width:140px;font-weight:600}
+.ch{border-radius:999px;padding:2px 12px;font-size:13px;white-space:nowrap}
+.ch.ok{background:var(--ok);color:var(--okt)}.ch.w{background:var(--w);color:var(--wt)}.ch.r{background:var(--r);color:var(--rt)}.ch.n{background:var(--g2);color:var(--g)}
+.chk{display:flex;align-items:center;gap:8px;padding:6px 0}.chk input{width:22px;height:22px}
+.box{max-height:240px;overflow:auto;border:1px solid var(--ln);border-radius:12px;padding:6px 12px}
+.big{font:700 34px Amiri,serif;text-align:center;letter-spacing:4px}
+#toast{position:fixed;inset-inline:16px;bottom:16px;max-width:420px;margin:0 auto;background:var(--tx);color:var(--bg);border-radius:12px;padding:12px 16px;opacity:0;pointer-events:none;text-align:center}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const C = window.APP, sb = supabase.createClient(C.url, C.key);
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const dig = s => String(s || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+const today = () => new Date().toLocaleDateString('en-CA');
+const RL = { admin: 'مدير', supervisor: 'إشراف', teacher: 'معلمة', parent: 'ولي أمر', student: 'طالب', station: 'جهاز الحضور' };
+const K = { admin: 'a', supervisor: 's', teacher: 't', parent: 'p', student: 'u', station: 'o' };
+const NAV = [['home', 'الرئيسية', 'ast'], ['students', 'الطلاب', 'ast'], ['absence', 'الغياب', 'ast'], ['attend', 'الحضور', 'aso'], ['users', 'المستخدمون', 'as'], ['child', 'بيانات الأبناء', 'pu']];
+let me = null, scr = 'home', cache = {}, tt;
+const mgr = () => me && (me.role === 'admin' || me.role === 'supervisor');
+const nav = () => NAV.filter(n => n[2].includes(K[me.role]));
+const chip = (t, c) => `<span class="ch ${c}">${esc(t)}</span>`;
+const stc = s => s === 'يستحق فصل' ? 'r' : s === 'يستحق إنذار' ? 'w' : 'ok';
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3200); }
+async function fn(body) {
+  const { data, error } = await sb.functions.invoke(C.fn || 'manage-users', { body });
+  if (error) { let m = error.message; try { m = (await error.context.json()).error || m; } catch (e) {} return { error: m }; }
+  return data;
+}
+
+/* ---------- الدخول ---------- */
+function loginView(err) {
+  $('#app').innerHTML = `<div class="hero"><h1>دار عباد الرحمن</h1><p>لخدمة القرآن الكريم بالنصارية</p></div>
+<div class="lg"><label for="uid">الرقم القومي أو اسم المستخدم</label><input id="uid" dir="ltr" style="text-align:right" autocomplete="username">
+<label for="pin">الكود السري</label><input id="pin" type="password" autocomplete="current-password">
+${err ? `<div class="er" role="alert">${esc(err)}</div>` : ''}<button class="btn" data-a="login" style="margin-top:10px">دخول</button>
+<p class="mu" style="margin:8px 0 0">لو نسيت الكود تواصل مع إدارة الدار.</p></div>`;
+}
+async function doLogin() {
+  const id = dig($('#uid').value).trim(), pin = dig($('#pin').value);
+  if (!id || !pin) return;
+  const { data, error } = await sb.auth.signInWithPassword({ email: id.includes('@') ? id : id + '@' + C.domain, password: pin });
+  if (error) { loginView('الرقم أو الكود غير صحيح.'); return; }
+  await load(data.user);
+}
+async function load(user) {
+  const { data } = await sb.from('profiles').select('role,display_name').eq('id', user.id).single();
+  if (!data) { await sb.auth.signOut(); loginView('الحساب غير مفعّل. تواصل مع الإدارة.'); return; }
+  me = { ...data, id: user.id }; cache = {}; scr = nav()[0][0]; render();
+}
+
+/* ---------- الإطار ---------- */
+async function render() {
+  const n = nav();
+  $('#app').innerHTML = `<div class="wrap"><div class="top"><b>دار عباد الرحمن</b><span>${esc(me.display_name)}</span>${chip(RL[me.role], 'n')}<button class="btn sm" data-a="logout">خروج</button></div>
+<div class="nav">${n.map(x => `<button class="nv ${x[0] == scr ? 'on' : ''}" data-a="nav" data-v="${x[0]}">${x[1]}</button>`).join('')}</div><div id="view"><p class="mu">جارٍ التحميل…</p></div></div>`;
+  try { $('#view').innerHTML = await V[scr](); } catch (e) { $('#view').innerHTML = `<div class="er">حصل خطأ: ${esc(e.message || e)}</div>`; }
+}
+async function students() {
+  if (!cache.s) {
+    const [a, h] = await Promise.all([sb.from('students').select('id,full_name,dropped,halaqa_id,halaqat(name,period)').order('full_name'), sb.from('halaqat').select('id,name,period').order('name')]);
+    cache.s = a.data || []; cache.h = h.data || [];
+  }
+}
+
+/* ---------- الشاشات ---------- */
+const V = {
+  async home() {
+    const c = await sb.from('students').select('id', { count: 'exact', head: true });
+    let f = [];
+    if (me.role != 'parent' && me.role != 'student' && me.role != 'station') f = (await sb.rpc('absence_followup', { d: today() })).data || [];
+    return `<div class="gr"><div class="st"><span class="mu">الطلاب</span><b>${c.count == null ? '-' : c.count}</b></div>
+<div class="st"><span class="mu">يستحقون إنذار اليوم</span><b>${f.filter(x => x.status == 'يستحق إنذار').length}</b></div>
+<div class="st"><span class="mu">يستحقون فصل اليوم</span><b>${f.filter(x => x.status == 'يستحق فصل').length}</b></div></div>
+<div class="c"><h2>يحتاجون متابعة اليوم</h2>${f.map(x => `<div class="row"><span>${esc(x.full_name)}</span>${chip(x.status, stc(x.status))}</div>`).join('') || '<p class="mu">لا أحد.</p>'}</div>`;
+  },
+  async students() {
+    await students();
+    const add = mgr() ? `<div class="c"><h2>إضافة طالب</h2><label for="nn">الاسم رباعي</label><input id="nn"><label for="nh">الحلقة</label><select id="nh"><option value="">بدون</option>${cache.h.map(h => `<option value="${h.id}">${esc(h.name)} - ${esc(h.period)}</option>`).join('')}</select>
+<label for="np">رقم هاتف ولي الأمر</label><input id="np" dir="ltr" style="text-align:right"><button class="btn" data-a="addstu" style="margin-top:10px">حفظ</button></div>` : '';
+    return add + `<div class="c"><input id="q" placeholder="ابحث باسم الطالب" aria-label="بحث">${cache.s.map(s => `<div class="row" data-n="${esc(s.full_name)}"><span>${esc(s.full_name)}</span><span class="mu">${s.halaqat ? esc(s.halaqat.name) + ' · ' + esc(s.halaqat.period) : 'بدون حلقة'}</span>${s.dropped ? chip('منقطع', 'r') : ''}</div>`).join('')}</div>`;
+  },
+  async absence() {
+    await students();
+    let w = [];
+    if (mgr()) w = (await sb.rpc('whatsapp_followup', { d: today() })).data || [];
+    const form = mgr() ? `<div class="c"><h2>تسجيل غياب جماعي</h2><label for="ad">التاريخ</label><input id="ad" type="date" value="${today()}">
+<label for="ah">الحلقة</label><select id="ah"><option value="">اختر الحلقة</option>${cache.h.map(h => `<option value="${h.id}">${esc(h.name)} - ${esc(h.period)}</option>`).join('')}</select>
+<div id="alist" class="box" style="margin-top:8px"><p class="mu">اختر الحلقة لتظهر أسماء الطلاب.</p></div><button class="btn" data-a="saveabs" style="margin-top:10px">تسجيل الغياب للمحدَّدين</button></div>` : '';
+    return form + `<div class="c"><h2>المستحقون لإنذار أو فصل اليوم</h2>${w.map(x => `<div class="row"><span>${esc(x.full_name)}</span>${chip(x.status, stc(x.status))}<span class="mu">${x.absence_days} أيام</span>${x.link ? `<a class="btn sm" href="${esc(x.link)}" target="_blank" rel="noopener">واتساب</a>` : '<span class="mu">لا يوجد رقم</span>'}</div>`).join('') || '<p class="mu">لا أحد.</p>'}</div>`;
+  },
+  async attend() {
+    let log = '';
+    if (mgr()) {
+      const r = await sb.from('attendance_log').select('log_time,kind,diff_minutes,staff(full_name)').eq('log_date', today()).order('log_time', { ascending: false });
+      log = `<div class="c"><h2>تسجيل اليوم</h2>${(r.data || []).map(x => `<div class="row"><span>${esc(x.staff && x.staff.full_name)}</span><span>${esc(String(x.log_time).slice(0, 5))}</span>${chip(x.kind, x.kind == 'حضور' ? 'ok' : 'n')}${x.diff_minutes > 0 ? chip(x.diff_minutes + ' د', 'w') : ''}</div>`).join('') || '<p class="mu">لا تسجيلات بعد.</p>'}</div>`;
+    }
+    return `<div class="c"><h2>تسجيل الحضور والانصراف</h2><label for="no">اكتبي رقمك ثم اضغطي تحقق</label><input id="no" inputmode="numeric" class="big" autocomplete="off">
+<button class="btn" data-a="attcheck" style="margin-top:10px;width:100%">تحقق</button><div id="attres"></div></div>` + log;
+  },
+  async users() {
+    await students();
+    const [p, s] = await Promise.all([sb.from('profiles').select('id,role,display_name,login_id').order('display_name'), sb.from('staff').select('id,full_name').order('full_name')]);
+    cache.staff = s.data || [];
+    const roles = me.role == 'admin' ? ['teacher', 'parent', 'student', 'supervisor', 'admin', 'station'] : ['teacher', 'parent', 'student'];
+    return `<div class="c"><h2>إضافة مستخدم</h2><label for="ur">الدور</label><select id="ur" data-a="rolechg">${roles.map(r => `<option value="${r}">${RL[r]}</option>`).join('')}</select>
+<label for="un">الاسم</label><input id="un"><label for="ui">معرّف الدخول (الرقم القومي أو اسم)</label><input id="ui" dir="ltr" style="text-align:right">
+<div id="ulink"></div><button class="btn" data-a="mkuser" style="margin-top:10px">إنشاء الحساب</button><div id="ures"></div></div>
+<div class="c"><h2>المستخدمون</h2>${(p.data || []).map(x => `<div class="row"><span>${esc(x.display_name)}</span>${chip(RL[x.role] || x.role, 'n')}<span class="mu" dir="ltr">${esc(x.login_id || '')}</span><button class="btn sm alt" data-a="reset" data-v="${x.id}">كود جديد</button></div>`).join('')}</div>`;
+  },
+  async child() {
+    const st = (await sb.from('students').select('id,full_name,halaqat(name,period)').order('full_name')).data || [];
+    const ids = st.map(x => x.id);
+    if (!ids.length) return '<div class="c"><p class="mu">لا توجد بيانات مرتبطة بحسابك.</p></div>';
+    const [ex, ab, sr, ce] = await Promise.all([
+      sb.from('exams').select('student_id,exam_date,total,grade').in('student_id', ids).order('exam_date', { ascending: false }),
+      sb.from('absences').select('student_id,absence_date').in('student_id', ids).order('absence_date', { ascending: false }),
+      sb.from('student_surah_results').select('student_id,result,surahs(name)').in('student_id', ids).order('exam_date', { ascending: false }),
+      sb.from('certificates').select('student_id,stage').in('student_id', ids)]);
+    return st.map(s => {
+      const e = (ex.data || []).find(x => x.student_id == s.id), a = (ab.data || []).filter(x => x.student_id == s.id),
+        r = (sr.data || []).filter(x => x.student_id == s.id), c = (ce.data || []).filter(x => x.student_id == s.id);
+      return `<div class="c"><h2>${esc(s.full_name)}</h2><p class="mu">${s.halaqat ? 'حلقة ' + esc(s.halaqat.name) + ' · ' + esc(s.halaqat.period) : ''}</p>
+<div class="row"><span>آخر تقييم</span>${e ? chip((e.grade || 'غائب') + ' · ' + e.total + ' من 100', 'n') : '<span class="mu">لا يوجد</span>'}</div>
+<div class="row"><span>أيام الغياب</span>${chip(a.length + ' يوم', a.length >= 3 ? 'w' : 'ok')}</div>
+<div class="row"><span>آخر سورة اجتازها</span><span>${r[0] && r[0].surahs ? esc(r[0].surahs.name) : '-'}</span></div>
+<div class="row"><span>الشهادات</span><span>${c.map(x => esc(x.stage)).join('، ') || 'لا يوجد'}</span></div></div>`;
+    }).join('') + '<p class="mu">تظهر هنا بيانات الأبناء المرتبطين بحسابك فقط.</p>';
+  }
+};
+
+/* ---------- الإجراءات ---------- */
+async function attCheck() {
+  const n = parseInt(dig($('#no').value), 10); if (!n) return;
+  const { data, error } = await sb.rpc('attendance_check', { p_no: n });
+  const r = $('#attres');
+  if (error) { r.innerHTML = `<div class="er">${esc(error.message)}</div>`; return; }
+  r.innerHTML = data.ok ? `<div class="ok">${esc(data.message)}</div><button class="btn" data-a="attsign" data-v="${n}" style="margin-top:10px;width:100%">تأكيد</button>` : `<div class="er">${esc(data.message)}</div>`;
+}
+async function attSign(n) {
+  const { data, error } = await sb.rpc('attendance_sign', { p_no: +n });
+  if (error) { toast(error.message); return; }
+  toast(data.message); $('#no').value = ''; $('#attres').innerHTML = `<div class="${data.ok ? 'ok' : 'er'}">${esc(data.message)}</div>`;
+  if (mgr()) setTimeout(render, 1500);
+}
+async function saveAbs() {
+  const d = $('#ad').value, ids = [...document.querySelectorAll('#alist input:checked')].map(x => +x.value);
+  if (!d || !ids.length) { toast('اختر التاريخ والطلاب'); return; }
+  const { error } = await sb.from('absences').upsert(ids.map(i => ({ student_id: i, absence_date: d })), { onConflict: 'student_id,absence_date', ignoreDuplicates: true });
+  if (error) { toast(error.message); return; }
+  toast('تم تسجيل الغياب'); cache = {}; render();
+}
+async function addStu() {
+  const n = $('#nn').value.trim(); if (!n) { toast('اكتب الاسم'); return; }
+  const { error } = await sb.from('students').insert({ full_name: n, halaqa_id: $('#nh').value || null, father_phone: $('#np').value.trim() || null });
+  if (error) { toast(error.message); return; }
+  toast('تمت الإضافة'); cache = {}; render();
+}
+function roleLinks() {
+  const r = $('#ur').value, el = $('#ulink');
+  if (r == 'teacher' || r == 'supervisor') el.innerHTML = `<label for="us">اربطها بالموظفة</label><select id="us"><option value="">بدون</option>${cache.staff.map(x => `<option value="${x.id}">${esc(x.full_name)}</option>`).join('')}</select>`;
+  else if (r == 'student') el.innerHTML = `<label for="us">اربطه بالطالب</label><select id="us"><option value="">اختر</option>${cache.s.map(x => `<option value="${x.id}">${esc(x.full_name)}</option>`).join('')}</select>`;
+  else if (r == 'parent') el.innerHTML = `<label>الأبناء</label><div class="box">${cache.s.map(x => `<label class="chk"><input type="checkbox" value="${x.id}">${esc(x.full_name)}</label>`).join('')}</div><label for="uph">رقم الهاتف</label><input id="uph" dir="ltr" style="text-align:right">`;
+  else el.innerHTML = '';
+}
+async function mkUser() {
+  const role = $('#ur').value, body = { action: 'create', role, name: $('#un').value.trim(), identifier: $('#ui').value.trim() };
+  if (role == 'teacher' || role == 'supervisor') body.staff_id = $('#us') && $('#us').value || null;
+  if (role == 'student') body.student_id = $('#us') && $('#us').value || null;
+  if (role == 'parent') { body.student_ids = [...document.querySelectorAll('#ulink input:checked')].map(x => +x.value); body.phone = $('#uph').value.trim(); }
+  const r = await fn(body);
+  $('#ures').innerHTML = r.error ? `<div class="er">${esc(r.error)}</div>` : `<div class="ok">تم إنشاء الحساب.\nمعرّف الدخول: ${esc(r.login_id)}\nالكود: ${esc(r.pin)}\nسلّم الكود للشخص الآن، ولن يظهر مرة أخرى.</div>`;
+}
+async function resetPin(id) {
+  const r = await fn({ action: 'reset', user_id: id });
+  toast(r.error ? r.error : 'الكود الجديد: ' + r.pin);
+  if (!r.error) alert('الكود الجديد: ' + r.pin + '\nسلّمه للشخص الآن، ولن يظهر مرة أخرى.');
+}
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, v = b.dataset.v;
+  if (a == 'login') doLogin();
+  else if (a == 'logout') { await sb.auth.signOut(); me = null; loginView(); }
+  else if (a == 'nav') { scr = v; render(); }
+  else if (a == 'attcheck') attCheck();
+  else if (a == 'attsign') attSign(v);
+  else if (a == 'saveabs') saveAbs();
+  else if (a == 'addstu') addStu();
+  else if (a == 'mkuser') mkUser();
+  else if (a == 'reset') resetPin(v);
+});
+document.addEventListener('change', e => {
+  if (e.target.id == 'ur') roleLinks();
+  if (e.target.id == 'ah') {
+    const h = e.target.value, l = $('#alist');
+    l.innerHTML = h ? (cache.s.filter(s => s.halaqa_id == h && !s.dropped).map(s => `<label class="chk"><input type="checkbox" value="${s.id}">${esc(s.full_name)}</label>`).join('') || '<p class="mu">لا طلاب في الحلقة.</p>') : '<p class="mu">اختر الحلقة.</p>';
+  }
+});
+document.addEventListener('input', e => {
+  if (e.target.id == 'q') { const q = e.target.value.trim(); document.querySelectorAll('[data-n]').forEach(r => { r.style.display = r.dataset.n.includes(q) ? '' : 'none'; }); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key == 'Enter' && e.target.matches('#uid,#pin')) doLogin();
+  if (e.key == 'Enter' && e.target.id == 'no') attCheck();
+});
+(async () => {
+  const { data } = await sb.auth.getSession();
+  if (data.session) await load(data.session.user); else loginView();
+})();
+</script>
+</body>
+</html>
