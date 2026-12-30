@@ -71,6 +71,35 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid 
 @media print{body>*:not(#print){display:none!important}#print{display:block;color:#000;background:#fff}#print.pg-cert{page:cert}#print .btn,#print select,#print input{display:none}.cert{page-break-after:always;break-after:page}.cert:last-child{page-break-after:auto;break-after:auto}#print img.pl{height:60px}}
 #toast{position:fixed;inset-inline:16px;bottom:16px;max-width:420px;margin:0 auto;background:var(--tx);color:var(--bg);border-radius:12px;padding:12px 16px;opacity:0;pointer-events:none;text-align:center}
 #toast.on{opacity:1}
+  
+/* توسيع مساحة عرض التطبيق */
+@media screen {
+  html,
+  body {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+  }
+
+  #app {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+
+  #app > div {
+    max-width: none !important;
+  }
+
+  #app table {
+    width: 100% !important;
+    max-width: none !important;
+    font-size: 15px;
+  }
+}
+
 </style>
 </head>
 <body>
