@@ -218,6 +218,33 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid 
     font-weight: 700 !important;
   }
 }
+
+
+/* تصحيح تناسق عناوين وحقول النماذج */
+@media screen {
+
+  .c label {
+    display: block !important;
+    width: 65% !important;
+    max-width: 650px !important;
+    margin: 12px auto 4px !important;
+    text-align: right !important;
+    font-size: 19px !important;
+    font-weight: 700 !important;
+  }
+
+  .c input:not([type="checkbox"]):not([type="radio"]),
+  .c select,
+  .c textarea {
+    display: block !important;
+    width: 65% !important;
+    max-width: 650px !important;
+    margin: 0 auto !important;
+    font-size: 17px !important;
+    min-height: 44px !important;
+  }
+
+}
   
 </style>
 </head>
