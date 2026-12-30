@@ -108,7 +108,52 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid 
   margin-left: 0 !important;
   margin-right: 0 !important;
 }
+
   
+/* ضبط العرض العام لدار عباد الرحمن */
+@media screen {
+
+  /* إطار التطبيق بالكامل */
+  .wrap {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 auto !important;
+    padding-left: 18px !important;
+    padding-right: 18px !important;
+  }
+
+  /* توسيط شريط القوائم */
+  .nav {
+    width: 100%;
+    justify-content: center !important;
+    flex-wrap: wrap !important;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* ضبط مساحة المحتوى */
+  .c {
+    width: 100%;
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* منع حقول الإدخال من التمدد المبالغ فيه */
+  .c input:not([type="checkbox"]):not([type="radio"]),
+  .c select,
+  .c textarea {
+    max-width: 760px;
+  }
+
+  /* توزيع الحقول */
+  .gr {
+    width: 100%;
+    max-width: 100%;
+  }
+
+}
+
 </style>
 </head>
 <body>
